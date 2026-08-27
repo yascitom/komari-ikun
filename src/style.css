@@ -49,3 +49,15 @@ body {
   width: 6px;
   background: repeating-linear-gradient(180deg, var(--accent) 0 10px, #1b1f2a 10px 20px);
 }
+
+/* 铁山靠：logo 摇头晃肩 */
+@keyframes tsk {
+  0%, 100% { transform: rotate(0) translateX(0); }
+  20% { transform: rotate(-8deg) translateX(-2px); }
+  40% { transform: rotate(6deg) translateX(2px); }
+  60% { transform: rotate(-6deg) translateX(-2px); }
+  80% { transform: rotate(8deg) translateX(2px); }
+}
+.animate-tsk {
+  animation: tsk 0.4s ease-in-out 4;
+}
