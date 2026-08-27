@@ -40,6 +40,38 @@ const trafficTotal = computed(() =>
 );
 const statusOf = (uuid: string) => deriveNodeStatus(online.value, uuid);
 
+const offlineCount = computed(() => filtered.value.filter((n) => online.value !== null && !online.value.includes(n.uuid)).length);
+const highLoadCount = computed(
+  () => filtered.value.filter((n) => (liveMap.value[n.uuid]?.cpu.usage ?? 0) > 90).length,
+);
+const expiringCount = computed(
+  () =>
+    filtered.value.filter((n) => {
+      const d = daysToExpiry(n.expired_at, new Date());
+      return d !== null && d >= 0 && d <= 10;
+    }).length,
+);
+const costText = computed(() => {
+  const byCurrency = new Map<string, number>();
+  for (const n of filtered.value) {
+    if (n.price > 0 && n.billing_cycle > 0) {
+      byCurrency.set(n.currency, (byCurrency.get(n.currency) ?? 0) + (n.price / n.billing_cycle) * 30);
+    }
+  }
+  const first = [...byCurrency.entries()][0];
+  return first ? `${first[0]}${first[1].toFixed(2)}` : '-';
+});
+
+const overviewExtras = computed(() => {
+  const s = settings.value;
+  const out: { key: string; label: string; value: string }[] = [];
+  if (s.ov_offline) out.push({ key: 'offline', label: t('ovOffline', meme.value), value: String(offlineCount.value) });
+  if (s.ov_highload) out.push({ key: 'highload', label: t('ovHighload', meme.value), value: String(highLoadCount.value) });
+  if (s.ov_expiring) out.push({ key: 'expiring', label: t('ovExpiring', meme.value), value: String(expiringCount.value) });
+  if (s.ov_cost) out.push({ key: 'cost', label: t('ovCost', meme.value), value: costText.value });
+  return out;
+});
+
 const densityClass = computed(
   () => ({ compact: 'gap-2', comfortable: 'gap-4', large: 'gap-6' })[settings.value.card_density],
 );
@@ -59,7 +91,7 @@ if (nodes.value.length === 0) loadNodes();
         @click="onlyFavorites = !onlyFavorites"
       >★ {{ t('favoriteOnly', meme) }}</button>
     </div>
-    <OverviewBar :total="filtered.length" :online="onlineCount" :traffic-bytes="trafficTotal" :meme="meme" />
+    <OverviewBar :total="filtered.length" :online="onlineCount" :traffic-bytes="trafficTotal" :meme="meme" :extras="overviewExtras" />
 
     <div v-if="!loaded" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="i in 6" :key="i" class="skeleton h-44" />
