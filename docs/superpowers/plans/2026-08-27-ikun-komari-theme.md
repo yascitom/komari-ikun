@@ -870,9 +870,9 @@ import {
 
 describe('dailySeal', () => {
   it('按年内天数确定性轮换', () => {
-    const d = new Date('2026-01-01T12:00:00Z');
+    const d = new Date(2026, 0, 1, 12);
     expect(dailySeal(d)).toBe(OFFLINE_SEALS[dayOfYear(d) % OFFLINE_SEALS.length]);
-    expect(dailySeal(d)).toBe(dailySeal(new Date('2026-01-01T23:00:00Z')));
+    expect(dailySeal(d)).toBe(dailySeal(new Date(2026, 0, 1, 23)));
   });
   it('首项是「已塌房」', () => {
     expect(OFFLINE_SEALS[0]).toBe('已塌房');
@@ -1048,7 +1048,7 @@ describe('pickLatestRecent', () => {
 
 describe('toLoadPoints', () => {
   const rec: LoadRecord = {
-    client: 'u1', time: '2026-08-27T10:00:00Z', cpu: 15.5, gpu: 0,
+    client: 'u1', time: '2026-08-27T10:00:00Z', cpu: 15.5,
     ram: 512, ram_total: 1024, swap: 0, swap_total: 0, load: 0.5, temp: 40,
     disk: 256, disk_total: 1024, net_in: 100, net_out: 200,
     net_total_up: 1000, net_total_down: 2000, process: 80, connections: 10, connections_udp: 2,
