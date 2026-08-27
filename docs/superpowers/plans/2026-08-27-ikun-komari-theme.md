@@ -572,7 +572,7 @@ describe('formatBytes', () => {
     expect(formatBytes(0)).toBe('0 B');
     expect(formatBytes(512)).toBe('512 B');
     expect(formatBytes(1536)).toBe('1.5 KB');
-    expect(formatBytes(479670272)).toBe('457.5 MB');
+    expect(formatBytes(479723520)).toBe('457.5 MB');
     expect(formatBytes(10524137472)).toBe('9.8 GB');
   });
 });
