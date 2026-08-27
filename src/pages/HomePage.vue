@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useNodes } from '../composables/useNodes';
 import { useLiveData } from '../composables/useLiveData';
 import { useFilter } from '../composables/useFilter';
@@ -13,8 +13,9 @@ import { daysToExpiry } from '../lib/format';
 import OverviewBar from '../components/OverviewBar.vue';
 import NodeCard from '../components/NodeCard.vue';
 import NodeTable from '../components/NodeTable.vue';
+import ComparePanel from '../components/ComparePanel.vue';
 
-const { nodes, loaded, load: loadNodes } = useNodes();
+const { nodes, loaded, load: loadNodes, byUuid } = useNodes();
 const { settings } = usePublicInfo();
 const { online, data: liveMap } = useLiveData(() => nodes.value.map((n) => n.uuid));
 const { search, group, view } = useFilter();
@@ -76,6 +77,24 @@ const densityClass = computed(
   () => ({ compact: 'gap-2', comfortable: 'gap-4', large: 'gap-6' })[settings.value.card_density],
 );
 
+const compareMode = ref(false);
+const compareSel = ref<string[]>([]);
+const showCompare = ref(false);
+
+function toggleCompareMode() {
+  compareMode.value = !compareMode.value;
+  compareSel.value = [];
+}
+function onCardClick(uuid: string) {
+  if (!compareMode.value) return;
+  compareSel.value = compareSel.value.includes(uuid)
+    ? compareSel.value.filter((u) => u !== uuid)
+    : compareSel.value.length < 4
+      ? [...compareSel.value, uuid]
+      : compareSel.value;
+}
+const compareNodes = computed(() => compareSel.value.map((u) => byUuid(u)).filter((n): n is NonNullable<typeof n> => n !== null));
+
 if (nodes.value.length === 0) loadNodes();
 </script>
 
@@ -90,6 +109,17 @@ if (nodes.value.length === 0) loadNodes();
         :class="onlyFavorites ? 'border-accent text-accent' : 'border-line text-mute'"
         @click="onlyFavorites = !onlyFavorites"
       >★ {{ t('favoriteOnly', meme) }}</button>
+      <button
+        class="rounded-lg border px-3 py-1"
+        :class="compareMode ? 'border-accent text-accent' : 'border-line text-mute'"
+        @click="toggleCompareMode"
+      >⚖ {{ t('compareTitle', meme) }}</button>
+      <button
+        v-if="compareMode"
+        class="rounded-lg border border-accent bg-accent/10 px-3 py-1 text-accent disabled:opacity-40"
+        :disabled="compareSel.length < 2"
+        @click="showCompare = true"
+      >{{ t('comparePick', meme, { n: compareSel.length }) }} · {{ t('compareStart', meme) }}</button>
     </div>
     <OverviewBar :total="filtered.length" :online="onlineCount" :traffic-bytes="trafficTotal" :meme="meme" :extras="overviewExtras" />
 
@@ -98,23 +128,29 @@ if (nodes.value.length === 0) loadNodes();
     </div>
     <template v-else>
       <div v-if="view === 'card'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" :class="densityClass">
-        <NodeCard
+        <div
           v-for="(n, i) in filtered"
           :key="n.uuid"
-          :node="n"
-          :live="liveMap[n.uuid]"
-          :status="statusOf(n.uuid)"
-          :meme="meme"
-          :seal="seal"
-          :fav="has(n.uuid)"
-          :expiry-days="daysToExpiry(n.expired_at, new Date())"
-          :show-expiry="settings.show_expiry_on_card"
-          :show-ping="settings.ping_summary"
-          :index="Math.min(i, 20)"
-          @toggle-fav="toggle(n.uuid)"
-        />
+          :class="{ 'rounded-xl ring-2 ring-accent': compareSel.includes(n.uuid) }"
+          @click.capture="compareMode && (onCardClick(n.uuid), $event.preventDefault())"
+        >
+          <NodeCard
+            :node="n"
+            :live="liveMap[n.uuid]"
+            :status="statusOf(n.uuid)"
+            :meme="meme"
+            :seal="seal"
+            :fav="has(n.uuid)"
+            :expiry-days="daysToExpiry(n.expired_at, new Date())"
+            :show-expiry="settings.show_expiry_on_card"
+            :show-ping="settings.ping_summary"
+            :index="Math.min(i, 20)"
+            @toggle-fav="toggle(n.uuid)"
+          />
+        </div>
       </div>
       <NodeTable v-else :nodes="filtered" :live-map="liveMap" :status-of="statusOf" :meme="meme" />
     </template>
+    <ComparePanel v-if="showCompare" :nodes="compareNodes" :live-map="liveMap" :online="online" :meme="meme" @close="showCompare = false" />
   </main>
 </template>
