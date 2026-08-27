@@ -82,11 +82,7 @@ body {
   animation-delay: calc(var(--i, 0) * 30ms);
 }
 
-/* 技能条高光流动 */
-.skillbar-fill {
-  position: relative;
-  overflow: hidden;
-}
+/* 技能条高光流动（定位与裁剪由 Tailwind 的 absolute 与父轨道的 overflow-hidden 负责） */
 .skillbar-fill::after {
   content: '';
   position: absolute;
