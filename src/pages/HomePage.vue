@@ -95,6 +95,13 @@ function onCardClick(uuid: string) {
 }
 const compareNodes = computed(() => compareSel.value.map((u) => byUuid(u)).filter((n): n is NonNullable<typeof n> => n !== null));
 
+function onCardClickCapture(uuid: string, ev: MouseEvent) {
+  if (!compareMode.value) return;
+  if ((ev.target as HTMLElement).closest('button')) return;
+  onCardClick(uuid);
+  ev.preventDefault();
+}
+
 if (nodes.value.length === 0) loadNodes();
 </script>
 
@@ -132,7 +139,7 @@ if (nodes.value.length === 0) loadNodes();
           v-for="(n, i) in filtered"
           :key="n.uuid"
           :class="{ 'rounded-xl ring-2 ring-accent': compareSel.includes(n.uuid) }"
-          @click.capture="compareMode && (onCardClick(n.uuid), $event.preventDefault())"
+          @click.capture="onCardClickCapture(n.uuid, $event)"
         >
           <NodeCard
             :node="n"
