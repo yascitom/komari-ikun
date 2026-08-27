@@ -21,7 +21,7 @@ const tooltip = computed(() => `${formatPercent(props.percent)} ≈ ${toKun(prop
     <span class="w-24 shrink-0 truncate text-mute">{{ label }}</span>
     <span class="relative h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-line">
       <span
-        class="absolute inset-y-0 left-0 rounded-full transition-all duration-500"
+        class="skillbar-fill absolute inset-y-0 left-0 rounded-full transition-all duration-500"
         :class="high ? 'bg-red-500' : 'bg-accent'"
         :style="{ width }"
       />

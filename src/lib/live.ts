@@ -33,7 +33,7 @@ export function toLoadPoints(records: LoadRecord[]): LoadPoints {
   for (const r of records) {
     p.times.push(r.time);
     p.cpu.push(r.cpu);
-    p.gpu.push(r.gpu);
+    p.gpu.push(r.gpu ?? 0);
     p.ramPercent.push(r.ram_total > 0 ? (r.ram / r.ram_total) * 100 : 0);
     p.diskPercent.push(r.disk_total > 0 ? (r.disk / r.disk_total) * 100 : 0);
     p.diskBytes.push(r.disk);

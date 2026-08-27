@@ -32,7 +32,7 @@ onBeforeUnmount(() => io?.disconnect());
 </script>
 
 <template>
-  <div ref="el" class="mt-2 flex items-center gap-1.5" :title="`Ping · ${lossRate === null ? '-' : lossRate + '% 丢包'}`">
+  <div ref="el" class="flex items-center gap-1.5" :class="{ 'mt-2': state && state.boxes.length > 0 }" :title="`Ping · ${lossRate === null ? '-' : lossRate + '% 丢包'}`">
     <template v-if="state && state.boxes.length > 0">
       <span
         v-for="(b, i) in state.boxes"

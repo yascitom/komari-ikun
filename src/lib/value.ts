@@ -18,6 +18,8 @@ export function computeValue(nodes: NodeInfo[]): { paid: ValueRow[]; free: NodeI
     if (n.price === -1) {
       free.push(n);
     } else if (n.price > 0 && n.billing_cycle > 0) {
+      const power = n.cpu_cores + n.mem_total / 2 ** 30;
+      if (power <= 0) continue; // 分母为零不参与排名，避免 score = Infinity
       paid.push({
         uuid: n.uuid,
         name: n.name,
@@ -25,7 +27,7 @@ export function computeValue(nodes: NodeInfo[]): { paid: ValueRow[]; free: NodeI
         price: n.price,
         currency: n.currency,
         cycle: n.billing_cycle,
-        score: n.price / (n.cpu_cores + n.mem_total / 2 ** 30),
+        score: n.price / power,
       });
     }
   }

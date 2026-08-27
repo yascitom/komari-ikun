@@ -12,7 +12,17 @@ function load(): string[] {
 const favorites = ref<string[]>(load());
 const onlyFavorites = ref(false);
 
-watch(favorites, (v) => localStorage.setItem('ikun_favorites', JSON.stringify(v)), { deep: true });
+watch(
+  favorites,
+  (v) => {
+    try {
+      localStorage.setItem('ikun_favorites', JSON.stringify(v));
+    } catch {
+      // 隐私模式等写入受限场景直接忽略
+    }
+  },
+  { deep: true },
+);
 
 export function useFavorites() {
   const has = (uuid: string) => favorites.value.includes(uuid);

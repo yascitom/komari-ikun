@@ -43,11 +43,13 @@ function download(filename: string, content: string, mime: string) {
   a.href = url;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(url);
+  // 延迟回收：部分浏览器在 click 同步流程中立即 revoke 会导致下载失败
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 function exportCSV() {
-  download(`komari-snapshot-${Date.now()}.csv`, toCSV(buildSnapshot(props.nodes, props.liveMap, props.online)), 'text/csv;charset=utf-8');
+  // BOM 避免 Windows Excel 打开中文乱码（仅 CSV，JSON 不加）
+  download(`komari-snapshot-${Date.now()}.csv`, '\uFEFF' + toCSV(buildSnapshot(props.nodes, props.liveMap, props.online)), 'text/csv;charset=utf-8');
 }
 function exportJSON() {
   download(`komari-snapshot-${Date.now()}.json`, toJSON(buildSnapshot(props.nodes, props.liveMap, props.online)), 'application/json');

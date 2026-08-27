@@ -14,9 +14,9 @@ describe('predictDiskFull', () => {
     expect(days!).toBeGreaterThan(1.5);
     expect(days!).toBeLessThan(2.6);
   });
-  it('用量下降返回 null', () => {
+  it('用量下降返回 stable（稳如老狗）', () => {
     const used = Array.from({ length: 48 }, (_, i) => (100 - i) * 2 ** 30);
-    expect(predictDiskFull(times(48), used, 100 * 2 ** 30)).toBeNull();
+    expect(predictDiskFull(times(48), used, 100 * 2 ** 30)).toBe('stable');
   });
   it('数据点不足 10 个返回 null', () => {
     expect(predictDiskFull(times(5), [1, 2, 3, 4, 5], 100)).toBeNull();

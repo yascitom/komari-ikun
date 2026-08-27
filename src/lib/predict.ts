@@ -1,6 +1,7 @@
 /** 磁盘耗尽预测：对用量做最小二乘线性回归，返回预计写满天数（自最后数据点起）。
- *  斜率 ≤ 0、数据点 < 10、拟合度 R² < 0.3、或预计超过 10 年时返回 null。 */
-export function predictDiskFull(times: string[], used: number[], total: number): number | null {
+ *  三态：斜率 > 0 返回天数；斜率 ≤ 0 返回 'stable'（稳如老狗）；
+ *  数据点 < 10、拟合度 R² < 0.3、或预计超过 10 年时返回 null（不展示）。 */
+export function predictDiskFull(times: string[], used: number[], total: number): number | 'stable' | null {
   const n = Math.min(times.length, used.length);
   if (n < 10 || total <= 0) return null;
 
@@ -26,9 +27,10 @@ export function predictDiskFull(times: string[], used: number[], total: number):
     sxx += (xs[i] - mx) ** 2;
     syy += (ys[i] - my) ** 2;
   }
-  if (sxx === 0 || syy === 0) return null;
+  if (sxx === 0) return null;
   const slope = sxy / sxx; // 字节/天
-  if (slope <= 0) return null;
+  if (slope <= 0) return 'stable'; // 用量不涨：稳如老狗
+  // slope > 0 ⇒ sxy ≠ 0 ⇒ syy > 0（Cauchy-Schwarz），此处不会除零
   const r2 = (sxy * sxy) / (sxx * syy);
   if (r2 < 0.3) return null;
 

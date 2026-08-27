@@ -25,7 +25,7 @@ export function usePingSummary() {
         states[uuid] = { loading: false, boxes: [], avg: null };
         return;
       }
-      const taskId = records[0].task_id;
+      const taskId = resp.tasks?.[0]?.id ?? records[0].task_id;
       const mine = records.filter((r) => r.task_id === taskId).slice(-20);
       const values = mine.filter((r) => r.value >= 0).map((r) => r.value);
       states[uuid] = {

@@ -12,7 +12,7 @@ import StatusBadge from '../components/StatusBadge.vue';
 import SkillBar from '../components/SkillBar.vue';
 import ErrorBanner from '../components/ErrorBanner.vue';
 import LineChart from '../components/LineChart.vue';
-import { deriveNodeStatus, netPercent } from '../lib/live';
+import { deriveNodeStatus, expiryLevel, netPercent } from '../lib/live';
 
 const props = defineProps<{ uuid: string }>();
 
@@ -34,6 +34,13 @@ if (nodes.value.length === 0) loadNodes();
 
 const pct = (used: number, total: number) => (total > 0 ? (used / total) * 100 : 0);
 const expiryDays = computed(() => daysToExpiry(node.value?.expired_at ?? null, new Date()));
+// 与 NodeCard 对齐：expired/danger 红、warning 黄、safe/none 灰
+const expiryClass = computed(() => {
+  const lvl = expiryLevel(expiryDays.value);
+  if (lvl === 'expired' || lvl === 'danger') return 'text-red-400';
+  if (lvl === 'warning') return 'text-yellow-400';
+  return 'text-mute';
+});
 
 const hourOptions = [
   { label: '1h', value: 1 },
@@ -64,8 +71,13 @@ const diskDays = computed(() => {
   if (!p || p.times.length < 10) return null;
   return predictDiskFull(p.times, p.diskBytes, node.value?.disk_total ?? 0);
 });
+// 三态：null 不展示；'stable' 稳如老狗；number 预计写满天数
 const diskText = computed(() =>
-  diskDays.value === null ? t('diskStable', meme.value) : t('diskFull', meme.value, { days: diskDays.value }),
+  diskDays.value === 'stable'
+    ? t('diskStable', meme.value)
+    : diskDays.value === null
+      ? ''
+      : t('diskFull', meme.value, { days: diskDays.value }),
 );
 
 // pairs 模式下 categories 仅用于空态判断：任一序列有 points 即视为有数据
@@ -88,7 +100,7 @@ const pingCategories = computed(() => pingSeries.value.find((s) => s.points.leng
         · {{ node.cpu_name }} ({{ node.cpu_cores }}C)<template v-if="node.virtualization"> · {{ node.virtualization }}</template><template v-if="node.gpu_name && node.gpu_name !== 'None'"> · {{ node.gpu_name }}</template>
         · {{ formatBytes(node.mem_total) }} / {{ formatBytes(node.disk_total) }}
       </p>
-      <p v-if="expiryDays !== null" class="mt-1 text-sm" :class="expiryDays <= 5 ? 'text-red-400' : 'text-mute'">
+      <p v-if="expiryDays !== null" class="mt-1 text-sm" :class="expiryClass">
         {{ expiryDays < 0 ? t('contractExpired', meme) : t('detailContract', meme, { days: expiryDays }) }}
       </p>
     </section>
@@ -137,7 +149,7 @@ const pingCategories = computed(() => pingSeries.value.find((s) => s.points.leng
           :percent="true"
           :meme="meme"
         />
-        <p class="-mt-2 pb-1 pr-3 text-right text-xs text-mute">💽 {{ diskText }}</p>
+        <p v-if="diskDays !== null" class="-mt-2 pb-1 pr-3 text-right text-xs text-mute">💽 {{ diskText }}</p>
       </div>
       <LineChart
         v-if="hasGpu"
