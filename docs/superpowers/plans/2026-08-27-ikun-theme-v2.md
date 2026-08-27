@@ -358,10 +358,10 @@ describe('computeHealth', () => {
       expiring: live(1, 1, 1),
     };
     const issues = computeHealth(nodes, liveMap, ['ok', 'hot', 'expiring'], now);
-    expect(issues.map((i) => i.uuid)).toEqual(['gone', 'hot', 'expiring']);
-    expect(issues[0].reasons).toEqual(['offline']);
-    expect(issues[1].reasons).toEqual(['cpu', 'mem']);
-    expect(issues[2].reasons).toEqual(['expiry']);
+    expect(issues.map((i) => i.uuid)).toEqual(['hot', 'expiring', 'gone']);
+    expect(issues[0].reasons).toEqual(['cpu', 'mem']);
+    expect(issues[1].reasons).toEqual(['expiry']);
+    expect(issues[2].reasons).toEqual(['offline']);
   });
   it('全健康返回空数组', () => {
     expect(computeHealth([node('ok')], { ok: live(1, 1, 1) }, ['ok'], now)).toEqual([]);
