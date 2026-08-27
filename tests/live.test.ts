@@ -76,6 +76,10 @@ describe('toLoadPoints', () => {
   it('提取 gpu 字段', () => {
     expect(toLoadPoints([{ ...rec, gpu: 12.5 }]).gpu).toEqual([12.5]);
   });
+  it('提取 diskBytes 原始字节数', () => {
+    const p = toLoadPoints([rec]);
+    expect(p.diskBytes).toEqual([256]);
+  });
 });
 
 describe('netPercent（对数刻度，1GB/s 满格）', () => {

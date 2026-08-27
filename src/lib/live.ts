@@ -22,19 +22,21 @@ export interface LoadPoints {
   gpu: number[];
   ramPercent: number[];
   diskPercent: number[];
+  diskBytes: number[];
   netIn: number[];
   netOut: number[];
   load: number[];
 }
 
 export function toLoadPoints(records: LoadRecord[]): LoadPoints {
-  const p: LoadPoints = { times: [], cpu: [], gpu: [], ramPercent: [], diskPercent: [], netIn: [], netOut: [], load: [] };
+  const p: LoadPoints = { times: [], cpu: [], gpu: [], ramPercent: [], diskPercent: [], diskBytes: [], netIn: [], netOut: [], load: [] };
   for (const r of records) {
     p.times.push(r.time);
     p.cpu.push(r.cpu);
     p.gpu.push(r.gpu);
     p.ramPercent.push(r.ram_total > 0 ? (r.ram / r.ram_total) * 100 : 0);
     p.diskPercent.push(r.disk_total > 0 ? (r.disk / r.disk_total) * 100 : 0);
+    p.diskBytes.push(r.disk);
     p.netIn.push(r.net_in);
     p.netOut.push(r.net_out);
     p.load.push(r.load);

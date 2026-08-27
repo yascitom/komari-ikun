@@ -7,6 +7,7 @@ import { usePingRecords } from '../composables/usePingRecords';
 import { usePublicInfo } from '../composables/usePublicInfo';
 import { t } from '../lib/copy';
 import { daysToExpiry, formatBytes, formatSpeed, formatUptime } from '../lib/format';
+import { predictDiskFull } from '../lib/predict';
 import StatusBadge from '../components/StatusBadge.vue';
 import SkillBar from '../components/SkillBar.vue';
 import ErrorBanner from '../components/ErrorBanner.vue';
@@ -35,11 +36,15 @@ const pct = (used: number, total: number) => (total > 0 ? (used / total) * 100 :
 const expiryDays = computed(() => daysToExpiry(node.value?.expired_at ?? null, new Date()));
 
 const hourOptions = [
+  { label: '1h', value: 1 },
   { label: '4h', value: 4 },
+  { label: '12h', value: 12 },
   { label: '24h', value: 24 },
+  { label: '3d', value: 72 },
   { label: '7d', value: 168 },
 ];
 
+// 磁盘图从 v-for 拆出单独渲染（下方挂耗尽预测行），此处仅 CPU/Load/内存/网络
 const loadCharts = computed(() => {
   if (!points.value) return [];
   const p = points.value;
@@ -47,10 +52,21 @@ const loadCharts = computed(() => {
     { title: t('skillCpu', meme.value), percent: true, series: [{ name: 'CPU %', data: p.cpu }] },
     { title: 'Load', percent: false, series: [{ name: 'Load', data: p.load }] },
     { title: t('skillMem', meme.value), percent: true, series: [{ name: 'RAM %', data: p.ramPercent }] },
-    { title: t('skillDisk', meme.value), percent: true, series: [{ name: 'Disk %', data: p.diskPercent }] },
     { title: t('skillNet', meme.value), percent: false, series: [{ name: '↓ B/s', data: p.netIn }, { name: '↑ B/s', data: p.netOut }] },
   ];
 });
+
+// LoadRecord.gpu 类型必填但 API 对无 GPU 节点可能省略，元素判空用 ?? 0
+const hasGpu = computed(() => (points.value?.gpu ?? []).some((v) => (v ?? 0) > 0));
+
+const diskDays = computed(() => {
+  const p = points.value;
+  if (!p || p.times.length < 10) return null;
+  return predictDiskFull(p.times, p.diskBytes, node.value?.disk_total ?? 0);
+});
+const diskText = computed(() =>
+  diskDays.value === null ? t('diskStable', meme.value) : t('diskFull', meme.value, { days: diskDays.value }),
+);
 
 // pairs 模式下 categories 仅用于空态判断：任一序列有 points 即视为有数据
 const pingCategories = computed(() => pingSeries.value.find((s) => s.points.length > 0)?.points.map(([time]) => time) ?? []);
@@ -111,6 +127,24 @@ const pingCategories = computed(() => pingSeries.value.find((s) => s.points.leng
         :categories="points?.times ?? []"
         :series="c.series"
         :percent="c.percent"
+        :meme="meme"
+      />
+      <div v-if="points" :key="'disk-wrap'">
+        <LineChart
+          :title="t('skillDisk', meme)"
+          :categories="points?.times ?? []"
+          :series="[{ name: 'Disk %', data: points?.diskPercent ?? [] }]"
+          :percent="true"
+          :meme="meme"
+        />
+        <p class="-mt-2 pb-1 pr-3 text-right text-xs text-mute">💽 {{ diskText }}</p>
+      </div>
+      <LineChart
+        v-if="hasGpu"
+        title="GPU %"
+        :categories="points?.times ?? []"
+        :series="[{ name: 'GPU %', data: points?.gpu ?? [] }]"
+        :percent="true"
         :meme="meme"
       />
       <LineChart
