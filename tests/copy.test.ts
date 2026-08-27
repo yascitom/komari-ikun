@@ -21,4 +21,11 @@ describe('copy', () => {
     expect(t('skillNet', true)).toContain('Rap');
     expect(t('skillNet', false)).toBe('网络');
   });
+  it('v2 新文案双模式齐备', () => {
+    expect(t('tools', true)).toBe('小黑子工具箱');
+    expect(t('healthTitle', true)).toBe('塌房预警');
+    expect(t('compareTitle', false)).toBe('节点对比');
+    expect(t('offlineCount', true, { n: 3 })).toBe('3 台塌房');
+    expect(t('diskFull', true, { days: 30 })).toBe('按当前增速约 30 天后塞满');
+  });
 });

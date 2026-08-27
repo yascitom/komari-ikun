@@ -18,4 +18,15 @@ describe('parseThemeSettings', () => {
   it('字符串字段透传', () => {
     expect(parseThemeSettings({ banner_text: '鸡棚营业中' }).banner_text).toBe('鸡棚营业中');
   });
+  it('v2 新配置项默认值与解析', () => {
+    const d = parseThemeSettings(undefined);
+    expect(d.ping_summary).toBe(true);
+    expect(d.ov_expiring).toBe(true);
+    expect(d.ov_offline).toBe(false);
+    expect(d.bg_blur).toBe(0);
+    expect(d.reduce_motion).toBe(false);
+    expect(d.enable_tools).toBe(true);
+    expect(parseThemeSettings({ bg_blur: '8', ov_cost: false }).bg_blur).toBe(8);
+    expect(parseThemeSettings({ bg_blur: 'abc' }).bg_blur).toBe(0);
+  });
 });

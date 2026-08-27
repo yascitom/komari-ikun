@@ -132,4 +132,15 @@ export interface ThemeSettings {
   card_density: 'compact' | 'comfortable' | 'large';
   banner_text: string;
   easter_egg_audio: string;
+  ping_summary: boolean;
+  show_expiry_on_card: boolean;
+  ov_offline: boolean;
+  ov_highload: boolean;
+  ov_expiring: boolean;
+  ov_cost: boolean;
+  bg_url_dark: string;
+  bg_url_light: string;
+  bg_blur: number;
+  reduce_motion: boolean;
+  enable_tools: boolean;
 }
