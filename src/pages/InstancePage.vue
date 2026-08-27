@@ -11,7 +11,7 @@ import StatusBadge from '../components/StatusBadge.vue';
 import SkillBar from '../components/SkillBar.vue';
 import ErrorBanner from '../components/ErrorBanner.vue';
 import LineChart from '../components/LineChart.vue';
-import { deriveNodeStatus, NET_FULL_SCALE } from '../lib/live';
+import { deriveNodeStatus, netPercent } from '../lib/live';
 
 const props = defineProps<{ uuid: string }>();
 
@@ -82,7 +82,7 @@ const pingCategories = computed(() => pingSeries.value.find((s) => s.points.leng
       <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <SkillBar icon="🏀" :label="t('skillCpu', meme)" :percent="live.cpu.usage" :detail="`${live.cpu.usage.toFixed(1)}%`" :high-text="t('skillCpuHigh', meme)" />
         <SkillBar icon="🎤" :label="t('skillMem', meme)" :percent="pct(live.ram.used, live.ram.total)" :detail="`${formatBytes(live.ram.used)}/${formatBytes(live.ram.total)}`" :high-text="t('skillMemHigh', meme)" />
-        <SkillBar icon="🎧" :label="t('skillNet', meme)" :percent="Math.min(100, ((live.network.up + live.network.down) / NET_FULL_SCALE) * 100)" :detail="`↑${formatSpeed(live.network.up)} ↓${formatSpeed(live.network.down)}`" :high-text="t('skillNetHigh', meme)" />
+        <SkillBar icon="🎧" :label="t('skillNet', meme)" :percent="netPercent(live.network.up + live.network.down)" :detail="`↑${formatSpeed(live.network.up)} ↓${formatSpeed(live.network.down)}`" :high-text="t('skillNetHigh', meme)" />
         <SkillBar icon="💃" :label="t('skillDisk', meme)" :percent="pct(live.disk.used, live.disk.total)" :detail="`${formatBytes(live.disk.used)}/${formatBytes(live.disk.total)}`" :high-text="t('skillDiskHigh', meme)" />
       </div>
       <p class="mt-3 text-xs text-mute">

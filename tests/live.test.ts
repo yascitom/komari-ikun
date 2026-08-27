@@ -5,6 +5,9 @@ import {
   pickLatestRecent,
   toLoadPoints,
   toPingSeries,
+  netPercent,
+  expiryLevel,
+  NET_FULL_SCALE,
 } from '../src/lib/live';
 import type { LiveNodeData, LoadRecord, PingRecord } from '../src/types/komari';
 
@@ -51,7 +54,7 @@ describe('pickLatestRecent', () => {
 
 describe('toLoadPoints', () => {
   const rec: LoadRecord = {
-    client: 'u1', time: '2026-08-27T10:00:00Z', cpu: 15.5,
+    client: 'u1', time: '2026-08-27T10:00:00Z', cpu: 15.5, gpu: 0,
     ram: 512, ram_total: 1024, swap: 0, swap_total: 0, load: 0.5, temp: 40,
     disk: 256, disk_total: 1024, net_in: 100, net_out: 200,
     net_total_up: 1000, net_total_down: 2000, process: 80, connections: 10, connections_udp: 2,
@@ -69,6 +72,35 @@ describe('toLoadPoints', () => {
     const p = toLoadPoints([{ ...rec, ram_total: 0, disk_total: 0 }]);
     expect(p.ramPercent).toEqual([0]);
     expect(p.diskPercent).toEqual([0]);
+  });
+  it('提取 gpu 字段', () => {
+    expect(toLoadPoints([{ ...rec, gpu: 12.5 }]).gpu).toEqual([12.5]);
+  });
+});
+
+describe('netPercent（对数刻度，1GB/s 满格）', () => {
+  it('0 与非法值为 0', () => {
+    expect(netPercent(0)).toBe(0);
+    expect(netPercent(NaN)).toBe(0);
+  });
+  it('对数增长且不超过 100', () => {
+    const low = netPercent(1024); // 1KB/s
+    const mid = netPercent(1048576); // 1MB/s
+    const high = netPercent(104857600); // 100MB/s
+    expect(low).toBeGreaterThan(0);
+    expect(mid).toBeGreaterThan(low);
+    expect(high).toBeGreaterThan(mid);
+    expect(netPercent(NET_FULL_SCALE * 10)).toBe(100);
+  });
+});
+
+describe('expiryLevel', () => {
+  it('分级规则', () => {
+    expect(expiryLevel(null)).toBe('none');
+    expect(expiryLevel(-1)).toBe('expired');
+    expect(expiryLevel(5)).toBe('danger');
+    expect(expiryLevel(10)).toBe('warning');
+    expect(expiryLevel(11)).toBe('safe');
   });
 });
 

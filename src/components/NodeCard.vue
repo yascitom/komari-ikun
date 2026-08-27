@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { t } from '../lib/copy';
 import { formatBytes, formatSpeed, formatUptime } from '../lib/format';
-import { NET_FULL_SCALE, type NodeStatus } from '../lib/live';
+import { netPercent, type NodeStatus } from '../lib/live';
 import type { LiveNodeData, NodeInfo } from '../types/komari';
 import StatusBadge from './StatusBadge.vue';
 import SkillBar from './SkillBar.vue';
@@ -20,7 +20,7 @@ const pct = (used: number, total: number) => (total > 0 ? (used / total) * 100 :
 const cpu = computed(() => props.live?.cpu.usage ?? 0);
 const memPct = computed(() => (props.live ? pct(props.live.ram.used, props.live.ram.total) : 0));
 const diskPct = computed(() => (props.live ? pct(props.live.disk.used, props.live.disk.total) : 0));
-const netPct = computed(() => (props.live ? Math.min(100, ((props.live.network.up + props.live.network.down) / NET_FULL_SCALE) * 100) : 0));
+const netPct = computed(() => (props.live ? netPercent(props.live.network.up + props.live.network.down) : 0));
 const netDetail = computed(() =>
   props.live ? `↑${formatSpeed(props.live.network.up)} ↓${formatSpeed(props.live.network.down)}` : '-',
 );

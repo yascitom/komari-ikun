@@ -76,6 +76,7 @@ export interface LoadRecord {
   client: string;
   time: string;
   cpu: number;
+  gpu: number;
   ram: number;
   ram_total: number;
   swap: number;

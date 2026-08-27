@@ -19,6 +19,7 @@ export function pickLatestRecent(arr: LiveNodeData[]): LiveNodeData | null {
 export interface LoadPoints {
   times: string[];
   cpu: number[];
+  gpu: number[];
   ramPercent: number[];
   diskPercent: number[];
   netIn: number[];
@@ -27,10 +28,11 @@ export interface LoadPoints {
 }
 
 export function toLoadPoints(records: LoadRecord[]): LoadPoints {
-  const p: LoadPoints = { times: [], cpu: [], ramPercent: [], diskPercent: [], netIn: [], netOut: [], load: [] };
+  const p: LoadPoints = { times: [], cpu: [], gpu: [], ramPercent: [], diskPercent: [], netIn: [], netOut: [], load: [] };
   for (const r of records) {
     p.times.push(r.time);
     p.cpu.push(r.cpu);
+    p.gpu.push(r.gpu);
     p.ramPercent.push(r.ram_total > 0 ? (r.ram / r.ram_total) * 100 : 0);
     p.diskPercent.push(r.disk_total > 0 ? (r.disk / r.disk_total) * 100 : 0);
     p.netIn.push(r.net_in);
@@ -45,8 +47,25 @@ export interface PingSeries {
   points: [string, number | null][];
 }
 
-/** 网络满速基准：100MB/s，用于网卡 SkillBar 百分比 */
-export const NET_FULL_SCALE = 104857600;
+/** 网络满速基准：1GB/s，用于网卡 SkillBar 百分比 */
+export const NET_FULL_SCALE = 1e9;
+
+/** 网速百分比（对数刻度，满速基准 1GB/s），用于进度条展示 */
+export function netPercent(bytesPerSec: number): number {
+  if (!Number.isFinite(bytesPerSec) || bytesPerSec <= 0) return 0;
+  return Math.min(100, (Math.log10(1 + bytesPerSec) / Math.log10(1 + NET_FULL_SCALE)) * 100);
+}
+
+export type ExpiryLevel = 'expired' | 'danger' | 'warning' | 'safe' | 'none';
+
+/** 到期预警分级：≤5 天 danger，6–10 天 warning */
+export function expiryLevel(days: number | null): ExpiryLevel {
+  if (days === null) return 'none';
+  if (days < 0) return 'expired';
+  if (days <= 5) return 'danger';
+  if (days <= 10) return 'warning';
+  return 'safe';
+}
 
 export function toPingSeries(records: PingRecord[], tasks: PingTaskInfo[]): PingSeries[] {
   const nameOf = new Map(tasks.map((t) => [t.id, t.name]));

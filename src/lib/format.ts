@@ -31,7 +31,9 @@ export function formatUptime(seconds: number, meme: boolean): string {
     return meme ? `已稳定出道 ${hours} 小时` : `运行 ${hours} 小时`;
   }
   if (!meme) return `运行 ${days} 天`;
-  return `已稳定出道 ${days} 天（约 ${(days / KUN_DAYS).toFixed(1)} 坤）`;
+  const kun = days / KUN_DAYS;
+  const kunText = kun < 0.1 ? '不足 0.1 坤' : `约 ${kun.toFixed(1)} 坤`;
+  return `已稳定出道 ${days} 天（${kunText}）`;
 }
 
 /** 剩余天数（向上取整）；null 表示未设置；已过期返回负数（至少 -1，不产生 -0） */
