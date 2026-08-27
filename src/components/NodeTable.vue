@@ -37,16 +37,16 @@ defineProps<{
         >
           <td class="px-3 py-2 font-medium">{{ n.region }} {{ n.name }}</td>
           <td class="px-3 py-2"><StatusBadge :status="statusOf(n.uuid)" :meme="meme" /></td>
-          <td class="px-3 py-2">{{ liveMap[n.uuid]?.cpu.usage.toFixed(1) ?? '-' }}%</td>
+          <td class="px-3 py-2">{{ liveMap[n.uuid] ? liveMap[n.uuid].cpu.usage.toFixed(1) + '%' : '-' }}</td>
           <td class="px-3 py-2">
-            {{ liveMap[n.uuid] && liveMap[n.uuid].ram.total > 0 ? ((liveMap[n.uuid].ram.used / liveMap[n.uuid].ram.total) * 100).toFixed(1) : '-' }}%
+            {{ liveMap[n.uuid] && liveMap[n.uuid].ram.total > 0 ? ((liveMap[n.uuid].ram.used / liveMap[n.uuid].ram.total) * 100).toFixed(1) + '%' : '-' }}
           </td>
           <td class="px-3 py-2">
             <template v-if="liveMap[n.uuid]">↑{{ formatSpeed(liveMap[n.uuid].network.up) }} ↓{{ formatSpeed(liveMap[n.uuid].network.down) }}</template>
             <template v-else>-</template>
           </td>
           <td class="px-3 py-2">
-            {{ liveMap[n.uuid] && liveMap[n.uuid].disk.total > 0 ? ((liveMap[n.uuid].disk.used / liveMap[n.uuid].disk.total) * 100).toFixed(1) : '-' }}%
+            {{ liveMap[n.uuid] && liveMap[n.uuid].disk.total > 0 ? ((liveMap[n.uuid].disk.used / liveMap[n.uuid].disk.total) * 100).toFixed(1) + '%' : '-' }}
           </td>
           <td class="px-3 py-2 text-mute">{{ liveMap[n.uuid] ? formatUptime(liveMap[n.uuid].uptime, meme) : '-' }}</td>
         </tr>
