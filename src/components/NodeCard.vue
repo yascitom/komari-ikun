@@ -37,7 +37,7 @@ const offline = computed(() => props.status === 'offline');
 <template>
   <router-link
     :to="`/instance/${node.uuid}`"
-    class="overalls block rounded-xl bg-card p-4 pl-5 transition hover:border-accent border border-line"
+    class="overalls block rounded-xl bg-card p-4 pl-5 transition hover:border-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-accent/10 border border-line"
     :class="{ 'opacity-60 grayscale': offline }"
   >
     <div class="mb-3 flex items-center justify-between gap-2">
@@ -48,8 +48,8 @@ const offline = computed(() => props.status === 'offline');
       <StatusBadge :status="status" :meme="meme" />
     </div>
 
-    <div v-if="offline" class="py-4 text-center">
-      <span class="inline-block -rotate-12 rounded border-2 border-red-500 px-3 py-1 text-lg font-bold text-red-500">
+    <div v-if="offline" class="py-2 text-center">
+      <span class="inline-block -rotate-12 rounded border-2 border-red-500 px-3 py-1 text-base font-bold text-red-500">
         {{ seal }}
       </span>
     </div>

@@ -71,3 +71,64 @@ body {
   animation-timing-function: linear;
   animation-fill-mode: both;
 }
+
+/* 卡片入场 stagger */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.card-enter {
+  animation: fade-up 0.35s ease both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+
+/* 技能条高光流动 */
+.skillbar-fill {
+  position: relative;
+  overflow: hidden;
+}
+.skillbar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  animation: shimmer 2.4s linear infinite;
+}
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* 路由过渡 */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.15s ease;
+}
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+/* 骨架屏 */
+.skeleton {
+  border-radius: 0.75rem;
+  background: var(--card);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* 动画减弱总开关 */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* 自定义背景时 body 透明 */
+html.bg-custom body {
+  background: transparent;
+}

@@ -33,10 +33,31 @@ watch(eggTrigger, (v) => {
 });
 
 const headerGroups = computed(() => [...new Set(nodes.value.map((n) => n.group).filter(Boolean))]);
+
+const bgUrl = computed(() => {
+  const dark = resolveAppearance() === 'dark';
+  return dark ? settings.value.bg_url_dark : settings.value.bg_url_light;
+});
+function resolveAppearance(): 'dark' | 'light' {
+  const a = current.value;
+  if (a !== 'system') return a;
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+const overlayColor = computed(() =>
+  resolveAppearance() === 'dark' ? 'rgba(14,14,18,.82)' : 'rgba(244,244,247,.85)',
+);
+watch(
+  () => settings.value.reduce_motion,
+  (v) => document.documentElement.classList.toggle('reduce-motion', v),
+  { immediate: true },
+);
+watch(bgUrl, (v) => document.documentElement.classList.toggle('bg-custom', Boolean(v)), { immediate: true });
 </script>
 
 <template>
-  <div class="min-h-screen bg-bg text-ink">
+  <div class="min-h-screen text-ink" :class="{ 'bg-bg': !bgUrl }">
+    <div v-if="bgUrl" class="fixed inset-0 -z-10 bg-cover bg-center" :style="{ backgroundImage: `url(${bgUrl})`, filter: `blur(${settings.bg_blur}px)` }" />
+    <div v-if="bgUrl" class="fixed inset-0 -z-10" :style="{ background: overlayColor }" />
     <div v-if="christmas" class="bg-accent px-4 py-1 text-center text-sm font-bold text-white">
       🎂 {{ t('christmasBanner', true) }} 🎈
     </div>
@@ -54,7 +75,11 @@ const headerGroups = computed(() => [...new Set(nodes.value.map((n) => n.group).
       <ErrorBanner v-if="error" :message="t('errorLoad', meme)" :retry-text="t('errorRetry', meme)" @retry="load" />
     </div>
 
-    <router-view />
+    <router-view v-slot="{ Component }">
+      <transition name="page" mode="out-in">
+        <component :is="Component" />
+      </transition>
+    </router-view>
     <SiteFooter :meme="meme" />
     <BasketballRain v-if="showRain" :meme="meme" :audio-url="settings.easter_egg_audio" @done="showRain = false" />
   </div>
