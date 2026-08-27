@@ -1,0 +1,58 @@
+{
+  "name": { "zh-CN": "iKun · 小黑子", "en": "iKun Theme" },
+  "short": "iKun",
+  "description": {
+    "zh-CN": "ikun 小黑子专属主题：唱、跳、rap、篮球，一样不落",
+    "en": "An iKun-themed Komari theme"
+  },
+  "version": "1.0.0",
+  "author": "ikun520",
+  "url": "https://github.com/yascitom/komari-ikun",
+  "preview": "preview.png",
+  "configuration": {
+    "type": "managed",
+    "name": { "zh-CN": "iKun 主题设置", "en": "iKun Settings" },
+    "data": [
+      { "name": { "zh-CN": "玩梗设置", "en": "Meme" }, "type": "title" },
+      {
+        "key": "meme_mode",
+        "name": "玩梗文案",
+        "type": "switch",
+        "default": true,
+        "help": "关闭后进入纯鹿人模式，恢复常规监控术语"
+      },
+      {
+        "key": "easter_egg",
+        "name": "彩蛋",
+        "type": "switch",
+        "default": true,
+        "help": "篮球雨、鸡诞节、隐藏暗号等彩蛋总开关"
+      },
+      { "name": { "zh-CN": "外观", "en": "Appearance" }, "type": "title" },
+      {
+        "key": "default_appearance",
+        "name": "默认外观",
+        "type": "select",
+        "options": "dark,light,system",
+        "default": "dark",
+        "help": "用户在页面手动切换后以其选择为准"
+      },
+      {
+        "key": "card_density",
+        "name": "卡片密度",
+        "type": "select",
+        "options": "compact,comfortable,large",
+        "default": "comfortable"
+      },
+      { "name": { "zh-CN": "自定义", "en": "Custom" }, "type": "title" },
+      { "key": "banner_text", "name": "首页横幅文本", "type": "string", "default": "", "help": "留空不显示" },
+      {
+        "key": "easter_egg_audio",
+        "name": "彩蛋音频 URL",
+        "type": "string",
+        "default": "",
+        "help": "触发篮球雨时播放，留空无声；注意版权"
+      }
+    ]
+  }
+}
