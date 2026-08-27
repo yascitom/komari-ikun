@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+}
+
+:root,
+[data-appearance='dark'] {
+  --bg: #0e0e12;
+  --card: #15151c;
+  --ink: #ececf1;
+  --mute: #9a9aa8;
+  --accent: #ff7a29;
+  --line: #26262f;
+  color-scheme: dark;
+}
+
+[data-appearance='light'] {
+  --bg: #f4f4f7;
+  --card: #ffffff;
+  --ink: #1a1a20;
+  --mute: #6b6b78;
+  --accent: #f5690b;
+  --line: #e2e2e8;
+  color-scheme: light;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* 背带裤条纹：卡片左侧双竖带 */
+.overalls {
+  position: relative;
+  overflow: hidden;
+}
+.overalls::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: repeating-linear-gradient(180deg, var(--accent) 0 10px, #1b1f2a 10px 20px);
+}
