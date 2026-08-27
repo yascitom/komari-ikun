@@ -10,7 +10,7 @@ export function useNodes() {
   async function load() {
     error.value = null;
     try {
-      nodes.value = (await getNodes()).slice().sort((a, b) => b.weight - a.weight);
+      nodes.value = (await getNodes()).filter((n) => !n.hidden).slice().sort((a, b) => b.weight - a.weight);
       loaded.value = true;
     } catch (e) {
       error.value = e instanceof Error ? e.message : String(e);

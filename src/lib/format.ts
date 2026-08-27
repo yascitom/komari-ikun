@@ -24,6 +24,7 @@ export function toKun(value: number): string {
 export const KUN_DAYS = 913;
 
 export function formatUptime(seconds: number, meme: boolean): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '-';
   const days = Math.floor(seconds / 86400);
   if (days < 1) {
     const hours = Math.max(1, Math.floor(seconds / 3600));

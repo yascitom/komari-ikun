@@ -45,6 +45,9 @@ export interface PingSeries {
   points: [string, number | null][];
 }
 
+/** 网络满速基准：100MB/s，用于网卡 SkillBar 百分比 */
+export const NET_FULL_SCALE = 104857600;
+
 export function toPingSeries(records: PingRecord[], tasks: PingTaskInfo[]): PingSeries[] {
   const nameOf = new Map(tasks.map((t) => [t.id, t.name]));
   const byTask = new Map<number, [string, number | null][]>();
@@ -55,5 +58,9 @@ export function toPingSeries(records: PingRecord[], tasks: PingTaskInfo[]): Ping
   }
   return [...byTask.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([id, points]) => ({ name: nameOf.get(id) ?? `任务 ${id}`, points }));
+    .map(([id, points]) => ({
+      name: nameOf.get(id) ?? `任务 ${id}`,
+      // ISO 时间串字典序即时间序：各任务采样时刻不同，图表端按 [time, value] 配对
+      points: points.sort(([a], [b]) => (a < b ? -1 : 1)),
+    }));
 }

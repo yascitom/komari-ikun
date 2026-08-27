@@ -11,9 +11,10 @@ echarts.use([ELineChart, GridComponent, LegendComponent, TooltipComponent, Canva
 const props = defineProps<{
   title: string;
   categories: string[];
-  series: { name: string; data: (number | null)[] }[];
+  series: { name: string; data?: (number | null)[]; points?: [string, number | null][] }[];
   meme: boolean;
   percent?: boolean;
+  pairs?: boolean;
 }>();
 
 const el = ref<HTMLDivElement | null>(null);
@@ -44,7 +45,8 @@ function render() {
       showSymbol: false,
       connectNulls: false,
       smooth: true,
-      data: props.categories.map((time, idx) => [time, s.data[idx] ?? null]),
+      // pairs 模式：各序列自带 [time, value]，采样时刻不一致时也不按索引错位配对
+      data: props.pairs ? (s.points ?? []) : props.categories.map((time, idx) => [time, s.data?.[idx] ?? null]),
       lineStyle: { width: 2, color: i === 0 ? '#ff7a29' : undefined },
       areaStyle: i === 0 ? { opacity: 0.12, color: '#ff7a29' } : undefined,
     })),

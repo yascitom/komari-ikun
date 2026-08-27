@@ -85,4 +85,14 @@ describe('toPingSeries', () => {
     expect(s[0].points[1][1]).toBeNull();
     expect(s[1].name).toBe('任务 2');
   });
+  it('组内 points 按时间升序（乱序输入）', () => {
+    const s = toPingSeries(
+      [
+        { task_id: 1, time: '2026-08-27T10:00:30Z', value: 30, client: 'u1' },
+        { task_id: 1, time: '2026-08-27T10:00:00Z', value: 25, client: 'u1' },
+      ],
+      [],
+    );
+    expect(s[0].points.map(([time]) => time)).toEqual(['2026-08-27T10:00:00Z', '2026-08-27T10:00:30Z']);
+  });
 });

@@ -20,7 +20,10 @@ function toValidAppearance(v: string | null): Appearance | null {
 
 /** App 启动时调用一次：localStorage 优先，其次主题配置的默认外观 */
 export function useAppearance(settings: Ref<ThemeSettings>) {
-  current.value = toValidAppearance(localStorage.getItem('appearance')) ?? settings.value.default_appearance;
+  const stored = localStorage.getItem('appearance');
+  // 清除非法脏值，避免「跟随后台默认」守卫被永久挡掉
+  if (stored !== null && toValidAppearance(stored) === null) localStorage.removeItem('appearance');
+  current.value = toValidAppearance(stored) ?? settings.value.default_appearance;
 
   // 只应用，不落盘；持久化只发生在手动切换
   watch(current, (a) => apply(a));

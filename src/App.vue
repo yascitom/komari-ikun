@@ -18,7 +18,7 @@ const { nodes, load: loadNodes } = useNodes();
 const live = useLiveData(() => nodes.value.map((n) => n.uuid));
 
 const meme = computed(() => settings.value.meme_mode);
-const christmas = computed(() => settings.value.easter_egg && isChickenChristmas(new Date()));
+const christmas = computed(() => settings.value.meme_mode && settings.value.easter_egg && isChickenChristmas(new Date()));
 const showRain = ref(false);
 
 onMounted(async () => {
@@ -44,7 +44,7 @@ const headerGroups = computed(() => [...new Set(nodes.value.map((n) => n.group).
     <SiteHeader
       :sitename="info?.sitename ?? 'Komari'"
       :meme="meme"
-      :egg-enabled="settings.easter_egg"
+      :egg-enabled="settings.easter_egg && settings.meme_mode"
       :groups="headerGroups"
       :appearance="current"
       @toggle-appearance="toggle"

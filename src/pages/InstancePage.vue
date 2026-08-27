@@ -11,7 +11,7 @@ import StatusBadge from '../components/StatusBadge.vue';
 import SkillBar from '../components/SkillBar.vue';
 import ErrorBanner from '../components/ErrorBanner.vue';
 import LineChart from '../components/LineChart.vue';
-import { deriveNodeStatus } from '../lib/live';
+import { deriveNodeStatus, NET_FULL_SCALE } from '../lib/live';
 
 const props = defineProps<{ uuid: string }>();
 
@@ -44,17 +44,16 @@ const loadCharts = computed(() => {
   if (!points.value) return [];
   const p = points.value;
   return [
-    { title: `${t('skillCpu', meme.value)} / Load`, percent: true, series: [{ name: 'CPU %', data: p.cpu }, { name: 'Load', data: p.load }] },
+    { title: t('skillCpu', meme.value), percent: true, series: [{ name: 'CPU %', data: p.cpu }] },
+    { title: 'Load', percent: false, series: [{ name: 'Load', data: p.load }] },
     { title: t('skillMem', meme.value), percent: true, series: [{ name: 'RAM %', data: p.ramPercent }] },
     { title: t('skillDisk', meme.value), percent: true, series: [{ name: 'Disk %', data: p.diskPercent }] },
     { title: t('skillNet', meme.value), percent: false, series: [{ name: '↓ B/s', data: p.netIn }, { name: '↑ B/s', data: p.netOut }] },
   ];
 });
 
-const pingChartSeries = computed(() =>
-  pingSeries.value.map((s) => ({ name: s.name, data: s.points.map(([, v]) => v) })),
-);
-const pingCategories = computed(() => pingSeries.value[0]?.points.map(([time]) => time) ?? []);
+// pairs 模式下 categories 仅用于空态判断：任一序列有 points 即视为有数据
+const pingCategories = computed(() => pingSeries.value.find((s) => s.points.length > 0)?.points.map(([time]) => time) ?? []);
 </script>
 
 <template>
@@ -70,7 +69,8 @@ const pingCategories = computed(() => pingSeries.value[0]?.points.map(([time]) =
       </div>
       <p class="mt-1 text-sm text-mute">
         {{ t('detailTitle', meme) }} · {{ node.os }} · {{ node.kernel_version }} · {{ node.arch }}
-        · {{ node.cpu_name }} ({{ node.cpu_cores }}C) · {{ formatBytes(node.mem_total) }} / {{ formatBytes(node.disk_total) }}
+        · {{ node.cpu_name }} ({{ node.cpu_cores }}C)<template v-if="node.virtualization"> · {{ node.virtualization }}</template><template v-if="node.gpu_name && node.gpu_name !== 'None'"> · {{ node.gpu_name }}</template>
+        · {{ formatBytes(node.mem_total) }} / {{ formatBytes(node.disk_total) }}
       </p>
       <p v-if="expiryDays !== null" class="mt-1 text-sm" :class="expiryDays <= 5 ? 'text-red-400' : 'text-mute'">
         {{ expiryDays < 0 ? t('contractExpired', meme) : t('detailContract', meme, { days: expiryDays }) }}
@@ -82,7 +82,7 @@ const pingCategories = computed(() => pingSeries.value[0]?.points.map(([time]) =
       <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <SkillBar icon="🏀" :label="t('skillCpu', meme)" :percent="live.cpu.usage" :detail="`${live.cpu.usage.toFixed(1)}%`" :high-text="t('skillCpuHigh', meme)" />
         <SkillBar icon="🎤" :label="t('skillMem', meme)" :percent="pct(live.ram.used, live.ram.total)" :detail="`${formatBytes(live.ram.used)}/${formatBytes(live.ram.total)}`" :high-text="t('skillMemHigh', meme)" />
-        <SkillBar icon="🎧" :label="t('skillNet', meme)" :percent="Math.min(100, ((live.network.up + live.network.down) / 104857600) * 100)" :detail="`↑${formatSpeed(live.network.up)} ↓${formatSpeed(live.network.down)}`" :high-text="t('skillNetHigh', meme)" />
+        <SkillBar icon="🎧" :label="t('skillNet', meme)" :percent="Math.min(100, ((live.network.up + live.network.down) / NET_FULL_SCALE) * 100)" :detail="`↑${formatSpeed(live.network.up)} ↓${formatSpeed(live.network.down)}`" :high-text="t('skillNetHigh', meme)" />
         <SkillBar icon="💃" :label="t('skillDisk', meme)" :percent="pct(live.disk.used, live.disk.total)" :detail="`${formatBytes(live.disk.used)}/${formatBytes(live.disk.total)}`" :high-text="t('skillDiskHigh', meme)" />
       </div>
       <p class="mt-3 text-xs text-mute">
@@ -116,7 +116,8 @@ const pingCategories = computed(() => pingSeries.value[0]?.points.map(([time]) =
       <LineChart
         :title="t('pingTitle', meme)"
         :categories="pingCategories"
-        :series="pingChartSeries"
+        :series="pingSeries"
+        :pairs="true"
         :meme="meme"
       />
     </div>

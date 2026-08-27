@@ -46,6 +46,9 @@ describe('formatUptime', () => {
     expect(formatUptime(365 * 86400, true)).toBe('已稳定出道 365 天（约 0.4 坤）');
     expect(formatUptime(365 * 86400, false)).toBe('运行 365 天');
   });
+  it('非法输入返回 -', () => {
+    expect(formatUptime(NaN, true)).toBe('-');
+  });
 });
 
 describe('daysToExpiry', () => {
