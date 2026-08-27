@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
     <!-- 图表容器常驻 DOM：否则空数据时 el 不存在，echarts.init(null) 会抛错且数据到达后也无法初始化 -->
     <div class="relative">
       <div ref="el" class="h-48 w-full" />
-      <div v-if="categories.length === 0" class="absolute inset-0 flex items-center justify-center text-sm text-mute">
+      <div v-if="categories.length === 0" class="absolute inset-0 flex items-center justify-center bg-card text-sm text-mute">
         {{ t('emptyChart', meme) }}
       </div>
     </div>

@@ -33,10 +33,12 @@ export function formatUptime(seconds: number, meme: boolean): string {
   return `已稳定出道 ${days} 天（约 ${(days / KUN_DAYS).toFixed(1)} 坤）`;
 }
 
-/** 剩余天数（向上取整）；null 表示未设置；已过期返回负数 */
+/** 剩余天数（向上取整）；null 表示未设置；已过期返回负数（至少 -1，不产生 -0） */
 export function daysToExpiry(expiredAt: string | null, now: Date): number | null {
   if (!expiredAt) return null;
   const end = new Date(expiredAt).getTime();
   if (Number.isNaN(end)) return null;
-  return Math.ceil((end - now.getTime()) / 86400000);
+  const ms = end - now.getTime();
+  const days = Math.ceil(ms / 86400000);
+  return ms < 0 ? Math.min(days, -1) : days;
 }

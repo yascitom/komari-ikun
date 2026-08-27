@@ -6,13 +6,12 @@ import { useLoadRecords } from '../composables/useLoadRecords';
 import { usePingRecords } from '../composables/usePingRecords';
 import { usePublicInfo } from '../composables/usePublicInfo';
 import { t } from '../lib/copy';
-import { daysToExpiry, formatUptime } from '../lib/format';
+import { daysToExpiry, formatBytes, formatSpeed, formatUptime } from '../lib/format';
 import StatusBadge from '../components/StatusBadge.vue';
 import SkillBar from '../components/SkillBar.vue';
 import ErrorBanner from '../components/ErrorBanner.vue';
 import LineChart from '../components/LineChart.vue';
 import { deriveNodeStatus } from '../lib/live';
-import { formatBytes, formatSpeed } from '../lib/format';
 
 const props = defineProps<{ uuid: string }>();
 

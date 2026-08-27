@@ -59,4 +59,7 @@ describe('daysToExpiry', () => {
   it('已过期返回负数', () => {
     expect(daysToExpiry('2026-08-26T00:00:00Z', now)).toBe(-1);
   });
+  it('过期不足 1 天也判定为已过期（无 -0）', () => {
+    expect(daysToExpiry('2026-08-26T23:30:00Z', now)).toBe(-1);
+  });
 });
