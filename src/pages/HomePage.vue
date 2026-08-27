@@ -5,6 +5,7 @@ import { useLiveData } from '../composables/useLiveData';
 import { useFilter } from '../composables/useFilter';
 import { usePublicInfo } from '../composables/usePublicInfo';
 import { useFavorites } from '../composables/useFavorites';
+import { useMe } from '../composables/useMe';
 import { deriveNodeStatus } from '../lib/live';
 import { dailySeal } from '../lib/easterEgg';
 import { t } from '../lib/copy';
@@ -14,12 +15,14 @@ import OverviewBar from '../components/OverviewBar.vue';
 import NodeCard from '../components/NodeCard.vue';
 import NodeTable from '../components/NodeTable.vue';
 import ComparePanel from '../components/ComparePanel.vue';
+import ToolsPanel from '../components/ToolsPanel.vue';
 
 const { nodes, loaded, load: loadNodes, byUuid } = useNodes();
 const { settings } = usePublicInfo();
 const { online, data: liveMap } = useLiveData(() => nodes.value.map((n) => n.uuid));
 const { search, group, view } = useFilter();
 const { onlyFavorites, has, toggle } = useFavorites();
+const { me, load: loadMe } = useMe();
 
 const meme = computed(() => settings.value.meme_mode);
 const seal = computed(() => dailySeal(new Date()));
@@ -81,6 +84,19 @@ const compareMode = ref(false);
 const compareSel = ref<string[]>([]);
 const showCompare = ref(false);
 
+const showTools = ref(false);
+const toolsMsg = ref('');
+
+async function openTools() {
+  if (me.value === null) await loadMe();
+  if (me.value?.logged_in) {
+    showTools.value = true;
+  } else {
+    toolsMsg.value = t('toolsNeedLogin', meme.value);
+    setTimeout(() => (toolsMsg.value = ''), 2500);
+  }
+}
+
 function toggleCompareMode() {
   compareMode.value = !compareMode.value;
   compareSel.value = [];
@@ -111,6 +127,12 @@ if (nodes.value.length === 0) loadNodes();
       {{ settings.banner_text }}
     </div>
     <div class="flex flex-wrap items-center gap-2 text-sm">
+      <button
+        v-if="settings.enable_tools"
+        class="rounded-lg border border-line px-3 py-1 text-mute hover:border-accent"
+        @click="openTools"
+      >🧰 {{ t('tools', meme) }}</button>
+      <span v-if="toolsMsg" class="text-xs text-red-400">{{ toolsMsg }}</span>
       <button
         class="rounded-lg border px-3 py-1"
         :class="onlyFavorites ? 'border-accent text-accent' : 'border-line text-mute'"
@@ -159,5 +181,6 @@ if (nodes.value.length === 0) loadNodes();
       <NodeTable v-else :nodes="filtered" :live-map="liveMap" :status-of="statusOf" :meme="meme" />
     </template>
     <ComparePanel v-if="showCompare" :nodes="compareNodes" :live-map="liveMap" :online="online" :meme="meme" @close="showCompare = false" />
+    <ToolsPanel v-if="showTools" :nodes="filtered" :live-map="liveMap" :online="online" :meme="meme" @close="showTools = false" />
   </main>
 </template>
