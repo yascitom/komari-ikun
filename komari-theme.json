@@ -5,7 +5,7 @@
     "zh-CN": "ikun 小黑子专属主题：唱、跳、rap、篮球，一样不落",
     "en": "An iKun-themed Komari theme"
   },
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": "ikun520",
   "url": "https://github.com/yascitom/komari-ikun",
   "preview": "preview.png",
@@ -52,7 +52,21 @@
         "type": "string",
         "default": "",
         "help": "触发篮球雨时播放，留空无声；注意版权"
-      }
+      },
+      { "name": { "zh-CN": "首页功能", "en": "Home" }, "type": "title" },
+      { "key": "ping_summary", "name": "卡片 Ping 摘要", "type": "switch", "default": true },
+      { "key": "show_expiry_on_card", "name": "卡片到期预警", "type": "switch", "default": true },
+      { "key": "ov_offline", "name": "总览格：离线数", "type": "switch", "default": false },
+      { "key": "ov_highload", "name": "总览格：高负载数", "type": "switch", "default": false },
+      { "key": "ov_expiring", "name": "总览格：即将到期", "type": "switch", "default": true },
+      { "key": "ov_cost", "name": "总览格：月成本", "type": "switch", "default": true },
+      { "name": { "zh-CN": "背景与动效", "en": "Background & Motion" }, "type": "title" },
+      { "key": "bg_url_dark", "name": "暗色背景图 URL", "type": "string", "default": "", "help": "留空不使用" },
+      { "key": "bg_url_light", "name": "亮色背景图 URL", "type": "string", "default": "" },
+      { "key": "bg_blur", "name": "背景模糊 (px)", "type": "number", "default": 0 },
+      { "key": "reduce_motion", "name": "减弱动画", "type": "switch", "default": false },
+      { "name": { "zh-CN": "运维工具", "en": "Tools" }, "type": "title" },
+      { "key": "enable_tools", "name": "小黑子工具箱", "type": "switch", "default": true, "help": "登录后可用：塌房预警/身价排行/全家福导出/厂牌战力图" }
     ]
   }
 }
